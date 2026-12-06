@@ -1,0 +1,61 @@
+name: Android-APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      # Release-Build mit Debug-Signatur (siehe android/app/build.gradle.kts):
+      # schnell und klein, zum Testen installierbar, nicht für den Play Store.
+      - run: flutter build apk --release
+
+      - name: APK umbenennen
+        run: cp build/app/outputs/flutter-apk/app-release.apk diabetes-tagebuch.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diabetes-tagebuch-apk
+          path: diabetes-tagebuch.apk
+
+      # Auf main: APK als Vorabversion veröffentlichen, damit sie sich direkt
+      # auf dem Handy herunterladen lässt.
+      - name: Test-Release aktualisieren
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build
+          name: Test-Build (neuester Stand von main)
+          prerelease: true
+          make_latest: false
+          files: diabetes-tagebuch.apk
+          body: |
+            Automatisch gebaute Test-APK vom neuesten Stand auf main
+            (Commit ${{ github.sha }}). Zum Installieren auf dem Handy öffnen
+            und „Installation aus unbekannten Quellen“ erlauben.
+            In-App-Käufe funktionieren in dieser Version nicht, da sie nicht
+            über Google Play installiert ist.

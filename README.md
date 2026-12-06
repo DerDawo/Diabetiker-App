@@ -83,3 +83,17 @@ vor der ersten Veröffentlichung final festgelegt werden.
 4. Sicherung wieder einspielen (Dateiauswahl).
 5. KI-Fotoschätzung der Kohlenhydrate (auf dem Gerät, um das
    Datenschutzversprechen zu halten).
+
+## Auf dem Android-Handy testen
+
+Bei jedem Push auf `main` baut GitHub Actions eine Test-APK und stellt sie
+unter [Releases → Test-Build](../../releases/tag/test-build) bereit.
+
+1. Den Link auf dem Handy öffnen und `diabetes-tagebuch.apk` herunterladen.
+2. Datei öffnen und dem Browser bzw. Dateimanager erlauben, Apps zu
+   installieren („Unbekannte Apps installieren“).
+3. Installieren. Updates einfach erneut herunterladen und drüber installieren.
+
+Pro-Käufe funktionieren in dieser Test-APK nicht, weil sie nicht über
+Google Play installiert ist. Dafür später einen internen Test-Track in der
+Play Console nutzen.
