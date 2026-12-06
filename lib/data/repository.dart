@@ -14,6 +14,28 @@ class DiaryRepository {
     return entry.copyWith(id: id);
   }
 
+  /// Übernimmt Einträge und überspringt solche, deren `source` schon
+  /// existiert. Liefert die Anzahl neu gespeicherter Einträge.
+  Future<int> importEntries(List<Entry> entries) async {
+    var added = 0;
+    await _db.transaction((txn) async {
+      for (final e in entries) {
+        if (e.source != null) {
+          final existing = await txn.query(
+            'entries',
+            columns: ['id'],
+            where: 'source = ?',
+            whereArgs: [e.source],
+          );
+          if (existing.isNotEmpty) continue;
+        }
+        await txn.insert('entries', e.toMap());
+        added++;
+      }
+    });
+    return added;
+  }
+
   Future<void> deleteEntry(int id) =>
       _db.delete('entries', where: 'id = ?', whereArgs: [id]);
 

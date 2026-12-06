@@ -31,6 +31,7 @@ class Entry {
     this.label,
     this.note,
     this.routineId,
+    this.source,
   });
 
   final int? id;
@@ -43,6 +44,10 @@ class Entry {
   /// Gesetzt, wenn der Eintrag durch Bestätigen einer Routine entstanden ist.
   final int? routineId;
 
+  /// Herkunft bei automatisch übernommenen Werten, z. B.
+  /// `meter:<geräte-id>:<sequenz>:<zeit>`. Eindeutig, verhindert Duplikate.
+  final String? source;
+
   Entry copyWith({int? id}) => Entry(
     id: id ?? this.id,
     type: type,
@@ -51,6 +56,7 @@ class Entry {
     label: label,
     note: note,
     routineId: routineId,
+    source: source,
   );
 
   Map<String, Object?> toMap() => {
@@ -61,6 +67,7 @@ class Entry {
     'label': label,
     'note': note,
     'routine_id': routineId,
+    'source': source,
   };
 
   factory Entry.fromMap(Map<String, Object?> map) => Entry(
@@ -71,5 +78,6 @@ class Entry {
     label: map['label'] as String?,
     note: map['note'] as String?,
     routineId: map['routine_id'] as int?,
+    source: map['source'] as String?,
   );
 }

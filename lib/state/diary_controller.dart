@@ -45,6 +45,13 @@ class DiaryController extends ChangeNotifier {
     return saved;
   }
 
+  /// Übernimmt Einträge (z. B. vom Messgerät) ohne Duplikate.
+  Future<int> importEntries(List<Entry> entries) async {
+    final added = await _repo.importEntries(entries);
+    if (added > 0) await load();
+    return added;
+  }
+
   Future<void> deleteEntry(Entry entry) async {
     if (entry.id == null) return;
     await _repo.deleteEntry(entry.id!);

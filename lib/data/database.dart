@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 /// Öffnet die lokale SQLite-Datenbank. Alle Daten bleiben auf dem Gerät;
 /// es gibt keinen Server und keine Accounts.
 class AppDatabase {
-  static const _version = 1;
+  static const _version = 2;
 
   static Future<Database> open({DatabaseFactory? factory, String? path}) async {
     final f = factory ?? databaseFactory;
@@ -37,8 +37,21 @@ class AppDatabase {
             )
           ''');
           await db.execute('CREATE INDEX idx_entries_time ON entries(time)');
+          await _v2(db);
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) await _v2(db);
         },
       ),
+    );
+  }
+
+  /// Version 2: Herkunft für Werte vom Messgerät, eindeutig gegen Duplikate.
+  static Future<void> _v2(Database db) async {
+    await db.execute('ALTER TABLE entries ADD COLUMN source TEXT');
+    await db.execute(
+      'CREATE UNIQUE INDEX idx_entries_source ON entries(source) '
+      'WHERE source IS NOT NULL',
     );
   }
 }

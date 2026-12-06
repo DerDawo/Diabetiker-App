@@ -8,6 +8,7 @@ import '../data/backup.dart';
 import '../domain/glucose_unit.dart';
 import '../purchase/pro_controller.dart';
 import '../state/diary_controller.dart';
+import 'meter_screen.dart';
 import 'paywall_screen.dart';
 import 'routines_screen.dart';
 import 'share_helper.dart';
@@ -30,6 +31,15 @@ class SettingsScreen extends StatelessWidget {
             title: Text(pro.isPro ? 'Pro ist aktiv' : 'Pro freischalten'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => openPaywall(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bluetooth),
+            title: const Text('Blutzuckermessgerät'),
+            subtitle: const Text(
+              'Werte per Bluetooth übernehmen, z. B. Accu-Chek',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openMeterScreen(context),
           ),
           ListTile(
             leading: const Icon(Icons.repeat),

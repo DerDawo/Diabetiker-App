@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/entry.dart';
+import '../meter/meter_controller.dart';
 import '../state/diary_controller.dart';
 import 'entry_tile.dart';
 import 'format.dart';
+import 'meter_screen.dart';
 import 'quick_entry_sheet.dart';
 import 'theme.dart';
 
@@ -19,7 +21,10 @@ class HomeScreen extends StatelessWidget {
     final today = c.today;
     final open = c.openRoutinesToday;
     return Scaffold(
-      appBar: AppBar(title: const Text('Heute')),
+      appBar: AppBar(
+        title: const Text('Heute'),
+        actions: const [_MeterButton()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addEntry'),
         onPressed: () => showQuickEntry(context),
@@ -178,6 +183,45 @@ class _StreakCard extends StatelessWidget {
               : 'Ein ausgelassener Tag bricht die Serie nicht.',
         ),
       ),
+    );
+  }
+}
+
+/// Übernimmt Werte vom gekoppelten Messgerät mit einem Tipp. Ohne
+/// gekoppeltes Gerät öffnet er die Einrichtung.
+class _MeterButton extends StatelessWidget {
+  const _MeterButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.watch<MeterController>();
+    if (m.phase == MeterPhase.syncing) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    return IconButton(
+      key: const Key('meterButton'),
+      tooltip: m.meter == null
+          ? 'Messgerät verbinden'
+          : 'Werte vom Messgerät holen',
+      icon: const Icon(Icons.bluetooth),
+      onPressed: () async {
+        if (m.meter == null) {
+          await openMeterScreen(context);
+          return;
+        }
+        final messenger = ScaffoldMessenger.of(context);
+        await m.sync();
+        if (m.message != null) {
+          messenger.showSnackBar(SnackBar(content: Text(m.message!)));
+        }
+      },
     );
   }
 }
