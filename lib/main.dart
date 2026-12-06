@@ -6,6 +6,8 @@ import 'app.dart';
 import 'data/database.dart';
 import 'data/repository.dart';
 import 'data/settings_store.dart';
+import 'meter/meter_backend.dart';
+import 'meter/meter_controller.dart';
 import 'purchase/pro_controller.dart';
 import 'state/diary_controller.dart';
 
@@ -23,5 +25,11 @@ Future<void> main() async {
   // Store-Abfrage nicht abwarten: Die App ist sofort nutzbar, auch offline.
   pro.init();
 
-  runApp(DiabetikerApp(diary: diary, pro: pro));
+  final meter = MeterController(
+    UniversalBleMeterBackend(),
+    settingsStore,
+    diary,
+  );
+
+  runApp(DiabetikerApp(diary: diary, pro: pro, meter: meter));
 }

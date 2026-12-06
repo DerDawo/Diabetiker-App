@@ -29,6 +29,7 @@ Diabetes-Begleiter. Grundlage ist die Marktanalyse im Projekt.
 | Arztbericht als PDF | – | ✓ |
 | CSV-Export und JSON-Sicherung | ✓ | ✓ |
 | mg/dl oder mmol/l, eigener Zielbereich | ✓ | ✓ |
+| Blutzuckermessgerät per Bluetooth (z. B. Accu-Chek) | ✓ | ✓ |
 
 ## Aufbau
 
@@ -50,6 +51,20 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+## Blutzuckermessgerät (Bluetooth)
+
+Werte werden über das standardisierte Bluetooth **Glucose Profile** (Service
+`0x1808`) übernommen, das u. a. Accu-Chek Guide/Instant, Contour Next One und
+OneTouch Verio Reflect unterstützen. Ablauf: koppeln (PIN am Messgerät),
+gespeicherte Werte über den Record Access Control Point (`0x2A52`) abrufen,
+Kontrolllösungs-Messungen verwerfen, Duplikate über einen Quellschlüssel
+(`meter:<gerät>:<sequenz>:<zeit>`) vermeiden. Beim nächsten Abruf werden nur
+neue Werte angefragt. CGM-Sensoren (Libre, Dexcom) nutzen proprietäre
+Verfahren und sind nicht enthalten.
+
+Bibliothek: [`universal_ble`](https://pub.dev/packages/universal_ble)
+(BSD-3-Clause).
 
 ## Store-Einrichtung
 

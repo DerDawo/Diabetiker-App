@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:diabetiker_app/data/backup.dart';
 import 'package:diabetiker_app/data/database.dart';
 import 'package:diabetiker_app/data/repository.dart';
@@ -122,5 +124,63 @@ void main() {
       ),
     ]);
     expect(csv, contains('"Sport ""Laufen"""'));
+  });
+
+  test('Import überspringt bereits übernommene Werte', () async {
+    Entry m(int seq) => Entry(
+      type: EntryType.glucose,
+      time: DateTime(2026, 12, 6, seq),
+      value: 100.0 + seq,
+      source: 'meter:AA:$seq',
+    );
+    expect(await repo.importEntries([m(1), m(2)]), 2);
+    expect(await repo.importEntries([m(2), m(3)]), 1);
+    expect(await repo.allEntries(), hasLength(3));
+  });
+
+  test('Migration von Version 1 auf 2 behält Daten', () async {
+    final path = '${Directory.systemTemp.createTempSync().path}/v1.db';
+    final v1 = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, _) async {
+          await db.execute(
+            'CREATE TABLE routines (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, type TEXT NOT NULL, value REAL NOT NULL, hour INTEGER NOT NULL, minute INTEGER NOT NULL)',
+          );
+          await db.execute(
+            'CREATE TABLE entries (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, time INTEGER NOT NULL, value REAL, label TEXT, note TEXT, routine_id INTEGER)',
+          );
+          await db.insert('entries', {
+            'type': 'glucose',
+            'time': 0,
+            'value': 99,
+          });
+        },
+      ),
+    );
+    await v1.close();
+
+    final v2 = await AppDatabase.open(factory: databaseFactoryFfi, path: path);
+    final r = DiaryRepository(v2);
+    expect((await r.allEntries()).single.value, 99);
+    expect(
+      await r.importEntries([
+        Entry(
+          type: EntryType.glucose,
+          time: DateTime(2026),
+          value: 1,
+          source: 'x',
+        ),
+        Entry(
+          type: EntryType.glucose,
+          time: DateTime(2026),
+          value: 1,
+          source: 'x',
+        ),
+      ]),
+      1,
+    );
+    await v2.close();
   });
 }

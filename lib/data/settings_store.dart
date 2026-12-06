@@ -60,6 +60,51 @@ class SettingsStore {
     await _prefs.setBool('disclaimerAccepted', s.disclaimerAccepted);
   }
 
+  // ---- Gekoppeltes Blutzuckermessgerät ----
+
+  SavedMeter? get meter {
+    final id = _prefs.getString('meterId');
+    if (id == null) return null;
+    final last = _prefs.getInt('meterLastSync');
+    return SavedMeter(
+      id: id,
+      name: _prefs.getString('meterName') ?? 'Messgerät',
+      lastSequence: _prefs.getInt('meterLastSeq'),
+      lastSync: last == null ? null : DateTime.fromMillisecondsSinceEpoch(last),
+    );
+  }
+
+  Future<void> saveMeter(SavedMeter m) async {
+    await _prefs.setString('meterId', m.id);
+    await _prefs.setString('meterName', m.name);
+    if (m.lastSequence != null) {
+      await _prefs.setInt('meterLastSeq', m.lastSequence!);
+    }
+    if (m.lastSync != null) {
+      await _prefs.setInt('meterLastSync', m.lastSync!.millisecondsSinceEpoch);
+    }
+  }
+
+  Future<void> forgetMeter() async {
+    for (final k in ['meterId', 'meterName', 'meterLastSeq', 'meterLastSync']) {
+      await _prefs.remove(k);
+    }
+  }
+
   bool get cachedPro => _prefs.getBool('pro') ?? false;
   Future<void> setCachedPro(bool value) => _prefs.setBool('pro', value);
+}
+
+class SavedMeter {
+  const SavedMeter({
+    required this.id,
+    required this.name,
+    this.lastSequence,
+    this.lastSync,
+  });
+
+  final String id;
+  final String name;
+  final int? lastSequence;
+  final DateTime? lastSync;
 }
